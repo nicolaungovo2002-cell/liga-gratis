@@ -1,8 +1,10 @@
-<!DOCTYPE html><html lang="pt">
+<!DOCTYPE html>
+<html lang="pt">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LIGA GRÁTIS</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -26,6 +28,16 @@ header p{color:#b7d8ca}
  margin-bottom:18px;
 }
 h2{font-size:20px}
+input{
+ width:100%;
+ padding:15px;
+ border-radius:10px;
+ border:1px solid #28765a;
+ background:#071b16;
+ color:white;
+ font-size:16px;
+ margin:10px 0;
+}
 button{
  border:0;
  border-radius:12px;
@@ -46,6 +58,8 @@ button{
  margin-top:10px;
 }
 .status{color:#20df91}
+#message{color:#20df91;word-wrap:break-word}
+#app-content{display:none}
 footer{
  position:fixed;
  bottom:0;
@@ -57,35 +71,230 @@ footer{
  padding:17px 5px;
 }
 footer span{font-size:13px}
-main{padding-bottom:90px}
+main{padding-bottom:100px}
+.small{font-size:13px;color:#b7d8ca}
 </style>
 </head>
-<body><header>
+
+<body>
+
+<header>
 <div class="logo">📞 LIGA GRÁTIS</div>
 <p>Comunicação sem fronteiras</p>
-</header><main class="container"><div class="card">
+</header>
+
+<main class="container">
+
+<div class="card" id="login-card">
+<h2>👋 Bem-vindo ao LIGA GRÁTIS!</h2>
+<p>Regista-te ou entra com o teu número de telefone.</p>
+
+<label>Número de telefone</label>
+<input id="phone" type="tel" placeholder="Ex.: 923456789">
+
+<div id="recaptcha-container"></div>
+
+<button class="primary" id="send-code">
+Enviar código SMS
+</button>
+
+<div id="code-area" style="display:none">
+<label>Código recebido por SMS</label>
+<input id="code" type="text" inputmode="numeric"
+placeholder="Introduz o código">
+
+<button class="primary" id="verify-code">
+Confirmar código
+</button>
+</div>
+
+<p id="message"></p>
+<p class="small">
+Usa o teu número angolano. O formato será +244.
+</p>
+</div>
+
+<div id="app-content">
+
+<div class="card">
 <h2>Bem-vindo ao LIGA GRÁTIS!</h2>
-<p>Conecta-te com pessoas através da Internet.</p>
-<p class="status">● Comunicação pela Internet</p>
-</div><div class="card">
+<p>Já estás ligado à tua conta.</p>
+<p class="status">● Conta autenticada</p>
+<p id="user-phone"></p>
+</div>
+
+<div class="card">
 <h2>📞 Chamadas</h2>
-<p>Fala gratuitamente com outros utilizadores.</p>
-<button class="primary" onclick="alert('O sistema de chamadas será ativado na próxima etapa.')">
+<p>Fala com outros utilizadores através da Internet.</p>
+<button class="primary" onclick="alert('As chamadas serão activadas numa próxima etapa.')">
 Iniciar chamada
 </button>
-</div><div class="card">
+</div>
+
+<div class="card">
 <h2>🎥 Videochamadas</h2>
 <p>Vê e conversa com os teus amigos.</p>
-<button class="secondary" onclick="alert('As videochamadas serão ativadas na próxima etapa.')">
+<button class="secondary" onclick="alert('As videochamadas serão activadas numa próxima etapa.')">
 Abrir videochamada
 </button>
-</div><div class="card">
+</div>
+
+<div class="card">
 <h2>👥 Contactos</h2>
 <p>Os teus contactos aparecerão aqui.</p>
-</div></main><footer>
+</div>
+
+<div class="card">
+<button class="secondary" id="logout">
+Terminar sessão
+</button>
+</div>
+
+</div>
+</main>
+
+<footer>
 <span>🏠 Início</span>
 <span>📞 Chamadas</span>
 <span>💬 Mensagens</span>
 <span>👤 Perfil</span>
-</footer></body>
+</footer>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+ getAuth,
+ RecaptchaVerifier,
+ signInWithPhoneNumber,
+ onAuthStateChanged,
+ signOut
+}
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyDU36dCT6GvfckdzqWrTW1H0Ao7_wtF01o",
+ authDomain: "liga-gratis.firebaseapp.com",
+ projectId: "liga-gratis",
+ storageBucket: "liga-gratis.firebasestorage.app",
+ messagingSenderId: "25772834738",
+ appId: "1:25772834738:web:c51c5e58eb48c7b7092eab",
+ measurementId: "G-DTH40Z4DN8"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+let confirmationResult = null;
+let recaptchaVerifier = null;
+
+const phoneInput = document.getElementById("phone");
+const codeInput = document.getElementById("code");
+const message = document.getElementById("message");
+
+function showMessage(text){
+ message.textContent = text;
+}
+
+document.getElementById("send-code").addEventListener("click", async () => {
+
+ const phone = phoneInput.value.replace(/\s/g, "");
+ let fullPhone = phone;
+
+ if (/^9\d{8}$/.test(phone)) {
+   fullPhone = "+244" + phone;
+ } else if (/^\+2449\d{8}$/.test(phone)) {
+   fullPhone = phone;
+ } else {
+   showMessage("Introduz um número angolano válido com 9 dígitos.");
+   return;
+ }
+
+ try {
+   showMessage("A preparar a verificação...");
+
+   if (!recaptchaVerifier) {
+     recaptchaVerifier = new RecaptchaVerifier(
+       auth,
+       "recaptcha-container",
+       { size: "normal" }
+     );
+   }
+
+   await recaptchaVerifier.render();
+
+   confirmationResult = await signInWithPhoneNumber(
+     auth,
+     fullPhone,
+     recaptchaVerifier
+   );
+
+   document.getElementById("code-area").style.display = "block";
+   showMessage("Código enviado! Verifica as tuas mensagens SMS.");
+
+ } catch(error) {
+   console.error(error);
+   showMessage("Não foi possível enviar o SMS: " + error.message);
+
+   if (recaptchaVerifier) {
+     recaptchaVerifier.clear();
+     recaptchaVerifier = null;
+   }
+ }
+});
+
+document.getElementById("verify-code").addEventListener("click", async () => {
+
+ const code = codeInput.value.trim();
+
+ if (!confirmationResult) {
+   showMessage("Primeiro solicita o código SMS.");
+   return;
+ }
+
+ if (!code) {
+   showMessage("Introduz o código recebido.");
+   return;
+ }
+
+ try {
+   showMessage("A confirmar código...");
+
+   await confirmationResult.confirm(code);
+
+   showMessage("Conta confirmada com sucesso!");
+
+ } catch(error) {
+   console.error(error);
+   showMessage("Código inválido ou expirado. Tenta novamente.");
+ }
+});
+
+onAuthStateChanged(auth, (user) => {
+
+ if (user) {
+   document.getElementById("login-card").style.display = "none";
+   document.getElementById("app-content").style.display = "block";
+   document.getElementById("user-phone").textContent =
+     "Telefone: " + (user.phoneNumber || "");
+ } else {
+   document.getElementById("login-card").style.display = "block";
+   document.getElementById("app-content").style.display = "none";
+ }
+});
+
+document.getElementById("logout").addEventListener("click", async () => {
+ try {
+   await signOut(auth);
+   showMessage("Sessão terminada.");
+ } catch(error) {
+   showMessage("Erro ao terminar sessão.");
+ }
+});
+
+</script>
+
+</body>
 </html>
