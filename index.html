@@ -11,20 +11,28 @@ body{background:#071b14;color:white;min-height:100vh}
 header{background:#0b3324;padding:22px;text-align:center;border-bottom:2px solid #19c37d}
 header h1{color:#19c37d;font-size:28px}
 header p{margin-top:8px;color:#d2e8dc}
-main{width:92%;max-width:430px;margin:25px auto}
+main{width:92%;max-width:480px;margin:25px auto}
 .card,.feature{background:#103c2b;padding:20px;border-radius:14px;margin-bottom:16px}
 h2{text-align:center;color:#19c37d;margin-bottom:18px}
 input{width:100%;padding:14px;margin-bottom:12px;border:0;border-radius:8px;font-size:16px}
 button{width:100%;padding:14px;border:0;border-radius:8px;background:#19c37d;color:#062015;font-size:16px;font-weight:bold;margin-top:8px}
 .secondary{background:#205640;color:white}
 .logout{background:#b93636;color:white}
-.hidden{display:none}
+.hidden{display:none!important}
 .feature{text-align:center}
 .feature h3{margin-bottom:9px}
+.small{font-size:13px;color:#c8e5d5;margin-top:8px}
 #message,#contact-message{margin-top:12px;text-align:center;color:#ffdb78;font-size:14px}
 .contact-item{background:#145237;padding:14px;border-radius:9px;margin-top:10px;overflow-wrap:anywhere}
-.contact-item button{padding:9px}
-.small{font-size:13px;color:#c8e5d5;margin-top:8px}
+.contact-item button{padding:10px}
+#chat-box{background:#08271b;border-radius:10px;padding:12px;margin:15px 0;height:350px;overflow-y:auto}
+.bubble{padding:11px 13px;border-radius:12px;margin:8px 0;max-width:85%;overflow-wrap:anywhere}
+.mine{background:#19a86d;color:white;margin-left:auto}
+.theirs{background:#205640;color:white;margin-right:auto}
+.time{font-size:10px;opacity:.75;margin-top:5px}
+.chat-input{display:flex;gap:7px}
+.chat-input input{margin:0;min-width:0}
+.chat-input button{width:90px;margin:0;flex-shrink:0}
 footer{text-align:center;padding:25px;color:#a8c8b6;font-size:13px}
 </style>
 </head>
@@ -63,7 +71,7 @@ Já tenho conta. Entrar
 
 <div class="card">
 <h2>🎉 Bem-vindo!</h2>
-<div id="profile">A carregar...</div>
+<div id="profile"></div>
 <p id="profile-status" class="small"></p>
 <button id="logout-btn" class="logout">Terminar sessão</button>
 </div>
@@ -73,19 +81,34 @@ Já tenho conta. Entrar
 <h2>👥 Os meus contactos</h2>
 
 <p class="small">O teu código de identificação:</p>
-<h2 id="my-code" style="margin:12px 0">A carregar...</h2>
+<h2 id="my-code">A carregar...</h2>
 
-<input id="search-code" placeholder="Código do utilizador (ex: LG-12345678)">
-
+<input id="search-code" placeholder="Código do utilizador (LG-XXXXXXXX)">
 <button id="search-btn">Procurar utilizador</button>
 
 <p id="contact-message"></p>
-
 <div id="search-result"></div>
 
-<h3 style="margin-top:22px">A minha lista de contactos</h3>
+<h3 style="margin-top:22px">Lista de contactos</h3>
 <div id="contact-list">A carregar contactos...</div>
 </div>
+
+
+<section id="chat-section" class="card hidden">
+<h2>💬 Conversa</h2>
+
+<p id="chat-contact" style="text-align:center"></p>
+
+<div id="chat-box"></div>
+
+<div class="chat-input">
+<input id="chat-input" placeholder="Escreve uma mensagem..." maxlength="5000">
+<button id="send-btn">Enviar</button>
+</div>
+
+<button id="close-chat" class="secondary">Fechar conversa</button>
+<p id="chat-status" class="small"></p>
+</section>
 
 
 <div class="feature">
@@ -98,12 +121,6 @@ Já tenho conta. Entrar
 <h3>🎥 Videochamadas</h3>
 <p>Comunica cara a cara.</p>
 <button onclick="alert('As videochamadas ainda estão em desenvolvimento.')">Videochamadas</button>
-</div>
-
-<div class="feature">
-<h3>💬 Mensagens</h3>
-<p>Conversa com os teus contactos.</p>
-<button onclick="alert('As mensagens ainda estão em desenvolvimento.')">Mensagens</button>
 </div>
 
 </section>
@@ -135,12 +152,16 @@ collection,
 getDocs,
 query,
 where,
-serverTimestamp
+serverTimestamp,
+addDoc,
+onSnapshot,
+orderBy,
+limit
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 
 const firebaseConfig = {
-apiKey:"AIzaSyDU36dCT6GvfckdzqWrTW1H0Ao7_wtF01o",
+apiKey:"AIzaSyDU36dCT6GvfckdzqWrTW1H0A7_wtF01o",
 authDomain:"liga-gratis.firebaseapp.com",
 projectId:"liga-gratis",
 storageBucket:"liga-gratis.firebasestorage.app",
@@ -155,6 +176,9 @@ const db=getFirestore(app);
 
 let creatingAccount=true;
 let currentUser=null;
+let stopMessages=null;
+let activeConversation=null;
+let activeContact=null;
 
 const $=id=>document.getElementById(id);
 
@@ -165,6 +189,9 @@ $("message").textContent=text;
 function showContactMessage(text){
 $("contact-message").textContent=text;
 }
+
+
+// REGISTO E ENTRADA
 
 $("switch-form").onclick=()=>{
 creatingAccount=!creatingAccount;
@@ -180,7 +207,6 @@ $("switch-form").textContent=creatingAccount
 
 showMessage("");
 };
-
 
 $("submit-btn").onclick=async()=>{
 const email=$("email").value.trim();
@@ -231,12 +257,11 @@ $("submit-btn").textContent=creatingAccount?"Criar conta":"Entrar";
 }
 };
 
-
 $("forgot-btn").onclick=async()=>{
 const email=$("email").value.trim();
 
 if(!email){
-showMessage("Escreve o teu e-mail.");
+showMessage("Escreve primeiro o teu e-mail.");
 return;
 }
 
@@ -248,9 +273,10 @@ showMessage(error.message);
 }
 };
 
-
 $("logout-btn").onclick=()=>signOut(auth);
 
+
+// PERFIL E CÓDIGO
 
 async function loadProfile(user){
 
@@ -272,7 +298,6 @@ createdAt:serverTimestamp()
 }
 
 let publicSnap=await getDoc(publicRef);
-
 let code;
 
 if(publicSnap.exists()){
@@ -289,12 +314,12 @@ createdAt:serverTimestamp()
 
 $("profile").textContent="Nome: "+name+" | E-mail: "+user.email;
 $("my-code").textContent=code;
-$("profile-status").textContent="✅ Perfil activo.";
 
 await loadContacts();
-
 }
 
+
+// PESQUISAR CONTACTOS
 
 async function searchUser(){
 
@@ -318,7 +343,7 @@ where("code","==",code)
 const results=await getDocs(usersQuery);
 
 if(results.empty){
-showContactMessage("Não encontrámos esse utilizador.");
+showContactMessage("Utilizador não encontrado.");
 return;
 }
 
@@ -361,16 +386,14 @@ showContactMessage("✅ Contacto adicionado!");
 await loadContacts();
 
 }catch(error){
-showContactMessage("Erro ao adicionar: "+error.message);
+showContactMessage("Erro: "+error.message);
 }
 
 };
 
-box.appendChild(name);
-box.appendChild(codeText);
-box.appendChild(addButton);
-
+box.append(name,codeText,addButton);
 $("search-result").appendChild(box);
+
 showContactMessage("Utilizador encontrado!");
 
 }catch(error){
@@ -380,6 +403,10 @@ showContactMessage("Erro na pesquisa: "+error.message);
 
 }
 
+$("search-btn").onclick=searchUser;
+
+
+// CARREGAR CONTACTOS
 
 async function loadContacts(){
 
@@ -394,7 +421,7 @@ const snapshot=await getDocs(contactsRef);
 list.innerHTML="";
 
 if(snapshot.empty){
-list.textContent="Ainda não tens contactos adicionados.";
+list.textContent="Ainda não tens contactos.";
 return;
 }
 
@@ -411,23 +438,179 @@ name.textContent="👤 "+data.name;
 const code=document.createElement("p");
 code.textContent="Código: "+data.code;
 
-box.appendChild(name);
-box.appendChild(code);
+const chatButton=document.createElement("button");
+chatButton.textContent="💬 Enviar mensagem";
 
+chatButton.onclick=()=>openChat(data.uid,data.name);
+
+box.append(name,code,chatButton);
 list.appendChild(box);
 
 });
 
 }catch(error){
 console.error(error);
-list.textContent="Não foi possível carregar os contactos.";
+list.textContent="Erro ao carregar contactos.";
 }
 
 }
 
 
-$("search-btn").onclick=searchUser;
+// ABRIR CONVERSA
 
+async function openChat(otherUid,otherName){
+
+try{
+
+$("chat-section").classList.remove("hidden");
+$("chat-contact").textContent="A conversar com "+otherName;
+$("chat-box").innerHTML="A abrir conversa...";
+$("chat-status").textContent="";
+
+activeContact=otherUid;
+
+if(stopMessages){
+stopMessages();
+stopMessages=null;
+}
+
+const participants=[currentUser.uid,otherUid].sort();
+const conversationId=participants.join("_");
+
+const conversationRef=doc(db,"conversations",conversationId);
+
+await setDoc(conversationRef,{
+participants:participants,
+createdAt:serverTimestamp()
+},{merge:true});
+
+activeConversation=conversationId;
+
+const messagesRef=collection(
+db,"conversations",conversationId,"messages"
+);
+
+const messagesQuery=query(
+messagesRef,
+orderBy("createdAt","desc"),
+limit(100)
+);
+
+stopMessages=onSnapshot(messagesQuery,snapshot=>{
+
+const chatBox=$("chat-box");
+chatBox.innerHTML="";
+
+const messages=snapshot.docs.reverse();
+
+if(messages.length===0){
+chatBox.textContent="Esta é a tua primeira conversa. Envia uma mensagem!";
+return;
+}
+
+messages.forEach(messageDoc=>{
+
+const data=messageDoc.data();
+
+const bubble=document.createElement("div");
+
+bubble.className="bubble "+
+(data.senderId===currentUser.uid?"mine":"theirs");
+
+const content=document.createElement("div");
+content.textContent=data.text||"";
+
+const time=document.createElement("div");
+time.className="time";
+
+if(data.createdAt&&data.createdAt.toDate){
+time.textContent=data.createdAt.toDate().toLocaleString();
+}
+
+bubble.append(content,time);
+chatBox.appendChild(bubble);
+
+});
+
+chatBox.scrollTop=chatBox.scrollHeight;
+
+},error=>{
+console.error(error);
+$("chat-status").textContent="Erro ao carregar mensagens: "+error.message;
+});
+
+}catch(error){
+console.error(error);
+$("chat-status").textContent="Não foi possível abrir a conversa: "+error.message;
+}
+
+}
+
+
+// ENVIAR MENSAGEM
+
+async function sendMessage(){
+
+const input=$("chat-input");
+const text=input.value.trim();
+
+if(!text||!activeConversation||!activeContact){
+return;
+}
+
+$("send-btn").disabled=true;
+
+try{
+
+const messagesRef=collection(
+db,"conversations",
+activeConversation,
+"messages"
+);
+
+await addDoc(messagesRef,{
+text:text,
+senderId:currentUser.uid,
+createdAt:serverTimestamp()
+});
+
+input.value="";
+$("chat-status").textContent="Mensagem enviada.";
+
+}catch(error){
+console.error(error);
+$("chat-status").textContent="Erro ao enviar: "+error.message;
+}finally{
+$("send-btn").disabled=false;
+input.focus();
+}
+
+}
+
+$("send-btn").onclick=sendMessage;
+
+$("chat-input").addEventListener("keydown",event=>{
+if(event.key==="Enter"){
+sendMessage();
+}
+});
+
+$("close-chat").onclick=()=>{
+if(stopMessages){
+stopMessages();
+stopMessages=null;
+}
+
+activeConversation=null;
+activeContact=null;
+
+$("chat-section").classList.add("hidden");
+$("chat-box").innerHTML="";
+$("chat-input").value="";
+};
+
+
+// ESTADO DA CONTA
 
 onAuthStateChanged(auth,async user=>{
 
@@ -442,10 +625,18 @@ try{
 await loadProfile(user);
 }catch(error){
 console.error(error);
-$("profile-status").textContent="Erro ao carregar perfil: "+error.message;
+$("profile-status").textContent="Erro: "+error.message;
 }
 
 }else{
+
+if(stopMessages){
+stopMessages();
+stopMessages=null;
+}
+
+activeConversation=null;
+activeContact=null;
 
 $("home-section").classList.add("hidden");
 $("auth-section").classList.remove("hidden");
