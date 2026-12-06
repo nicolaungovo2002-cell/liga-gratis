@@ -66,7 +66,6 @@ Já tenho conta. Entrar
 <p id="message"></p>
 </section>
 
-
 <section id="home-section" class="hidden">
 
 <div class="card">
@@ -75,7 +74,6 @@ Já tenho conta. Entrar
 <p id="profile-status" class="small"></p>
 <button id="logout-btn" class="logout">Terminar sessão</button>
 </div>
-
 
 <div class="card">
 <h2>👥 Os meus contactos</h2>
@@ -93,12 +91,9 @@ Já tenho conta. Entrar
 <div id="contact-list">A carregar contactos...</div>
 </div>
 
-
 <section id="chat-section" class="card hidden">
 <h2>💬 Conversa</h2>
-
 <p id="chat-contact" style="text-align:center"></p>
-
 <div id="chat-box"></div>
 
 <div class="chat-input">
@@ -109,7 +104,6 @@ Já tenho conta. Entrar
 <button id="close-chat" class="secondary">Fechar conversa</button>
 <p id="chat-status" class="small"></p>
 </section>
-
 
 <div class="feature">
 <h3>📞 Chamadas de voz</h3>
@@ -127,7 +121,6 @@ Já tenho conta. Entrar
 </main>
 
 <footer>LIGA GRÁTIS © 2026 — Comunicação sem fronteiras</footer>
-
 
 <script type="module">
 
@@ -159,15 +152,14 @@ orderBy,
 limit
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-
 const firebaseConfig = {
-apiKey:"AIzaSyDU36dCT6GvfckdzqWrTW1H0A7_wtF01o",
-authDomain:"liga-gratis.firebaseapp.com",
-projectId:"liga-gratis",
-storageBucket:"liga-gratis.firebasestorage.app",
-messagingSenderId:"25772834738",
-appId:"1:25772834738:web:c51c5e58eb48c7b7092eab",
-measurementId:"G-DTH40Z4DN8"
+  apiKey: "AIzaSyDU36dCT6GvfckdzqWrTW1H0a0_7_wtF01o",
+  authDomain: "liga-gratis.firebaseapp.com",
+  projectId: "liga-gratis",
+  storageBucket: "liga-gratis.firebasestorage.app",
+  messagingSenderId: "25772834738",
+  appId: "1:25772834738:web:3474ce39aa780a76092eab",
+  measurementId: "G-S1XFK0RTEX"
 };
 
 const app=initializeApp(firebaseConfig);
@@ -189,7 +181,6 @@ $("message").textContent=text;
 function showContactMessage(text){
 $("contact-message").textContent=text;
 }
-
 
 // REGISTO E ENTRADA
 
@@ -275,7 +266,6 @@ showMessage(error.message);
 
 $("logout-btn").onclick=()=>signOut(auth);
 
-
 // PERFIL E CÓDIGO
 
 async function loadProfile(user){
@@ -317,7 +307,6 @@ $("my-code").textContent=code;
 
 await loadContacts();
 }
-
 
 // PESQUISAR CONTACTOS
 
@@ -405,7 +394,6 @@ showContactMessage("Erro na pesquisa: "+error.message);
 
 $("search-btn").onclick=searchUser;
 
-
 // CARREGAR CONTACTOS
 
 async function loadContacts(){
@@ -454,7 +442,6 @@ list.textContent="Erro ao carregar contactos.";
 }
 
 }
-
 
 // ABRIR CONVERSA
 
@@ -546,7 +533,6 @@ $("chat-status").textContent="Não foi possível abrir a conversa: "+error.messa
 
 }
 
-
 // ENVIAR MENSAGEM
 
 async function sendMessage(){
@@ -608,7 +594,6 @@ $("chat-section").classList.add("hidden");
 $("chat-box").innerHTML="";
 $("chat-input").value="";
 };
-
 
 // ESTADO DA CONTA
 
