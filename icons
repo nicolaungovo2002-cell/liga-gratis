@@ -1,5 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
-  <rect width="192" height="192" rx="40" fill="#071b2b"/>
-  <circle cx="96" cy="96" r="65" fill="#00e6a0"/>
-  <path d="M62 55h68v18H80v16h42v18H80v30H62z" fill="#071b2b"/>
-</svg>
+{
+"name": "LIGA-GRÁTIS",
+"short_name": "LIGA-GRÁTIS",
+"description": "Aplicação de comunicação gratuita LIGA-GRÁTIS",
+"start_url": "/",
+"scope": "/",
+"display": "standalone",
+"orientation": "portrait",
+"background_color": "#071b2b",
+"theme_color": "#00e6a0",
+"icons": [
+{
+"src": "/icons/icon-192.svg",
+"sizes": "192x192",
+"type": "image/svg+xml",
+"purpose": "any"
+},
+{
+"src": "/icons/icon-512.svg",
+"sizes": "512x512",
+"type": "image/svg+xml",
+"purpose": "any"
+}
+]
+}
