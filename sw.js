@@ -1,12 +1,12 @@
-const CACHE_NAME = "liga-gratis-v1";
+const CACHE_NAME = "liga-gratis-v2";
 
 const FILES = [
   "/",
   "/index.html",
   "/offline.html",
   "/manifest.webmanifest",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png"
+  "/icons/icon-192.svg",
+  "/icons/icon-512.svg"
 ];
 
 self.addEventListener("install", event => {
@@ -32,14 +32,8 @@ self.addEventListener("fetch", event => {
   if (event.request.mode === "navigate") {
     event.respondWith(
       fetch(event.request)
-        .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache =>
-            cache.put("/index.html", copy)
-          );
-          return response;
-        })
         .catch(async () =>
+          await caches.match(event.request) ||
           await caches.match("/index.html") ||
           await caches.match("/offline.html")
         )
