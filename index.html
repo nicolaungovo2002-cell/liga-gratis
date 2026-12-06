@@ -58,6 +58,11 @@ button{
  margin-top:10px;
 }
 .status{color:#20df91}
+.small{
+ color:#20df91;
+ text-align:center;
+ cursor:pointer;
+}
 #message{color:#20df91;word-wrap:break-word}
 #app-content{display:none}
 footer{
@@ -70,9 +75,8 @@ footer{
  justify-content:space-around;
  padding:17px 5px;
 }
-footer span{font-size:13px}
+footer span{font-size:12px}
 main{padding-bottom:100px}
-.small{font-size:13px;color:#b7d8ca}
 </style>
 </head>
 
@@ -86,41 +90,48 @@ main{padding-bottom:100px}
 <main class="container">
 
 <div class="card" id="login-card">
-<h2>👋 Bem-vindo ao LIGA GRÁTIS!</h2>
-<p>Regista-te ou entra com o teu número de telefone.</p>
 
-<label>Número de telefone</label>
-<input id="phone" type="tel" placeholder="Ex.: 923456789">
+<h2 id="form-title">👋 Bem-vindo ao LIGA GRÁTIS!</h2>
 
-<div id="recaptcha-container"></div>
+<p id="form-description">
+Cria a tua conta gratuitamente.
+</p>
 
-<button class="primary" id="send-code">
-Enviar código SMS
-</button>
-
-<div id="code-area" style="display:none">
-<label>Código recebido por SMS</label>
-<input id="code" type="text" inputmode="numeric"
-placeholder="Introduz o código">
-
-<button class="primary" id="verify-code">
-Confirmar código
-</button>
+<div id="name-area">
+<input id="name" type="text"
+placeholder="O teu nome">
 </div>
 
-<p id="message"></p>
-<p class="small">
-Usa o teu número angolano. O formato será +244.
+<input id="email" type="email"
+placeholder="Endereço de e-mail">
+
+<input id="password" type="password"
+placeholder="Palavra-passe (mínimo 6 caracteres)">
+
+<button class="primary" id="main-button">
+Criar conta
+</button>
+
+<p class="small" id="forgot">
+Esqueceste a palavra-passe?
 </p>
+
+<button class="secondary" id="switch-button">
+Já tenho uma conta
+</button>
+
+<p id="message"></p>
+
 </div>
 
 <div id="app-content">
 
 <div class="card">
-<h2>Bem-vindo ao LIGA GRÁTIS!</h2>
-<p>Já estás ligado à tua conta.</p>
-<p class="status">● Conta autenticada</p>
-<p id="user-phone"></p>
+<h2>🎉 Bem-vindo!</h2>
+<p>Estás ligado ao LIGA GRÁTIS.</p>
+<p class="status">● Conta activa</p>
+<p id="user-name"></p>
+<p id="user-email"></p>
 </div>
 
 <div class="card">
@@ -151,6 +162,7 @@ Terminar sessão
 </div>
 
 </div>
+
 </main>
 
 <footer>
@@ -167,10 +179,12 @@ from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
 import {
  getAuth,
- RecaptchaVerifier,
- signInWithPhoneNumber,
+ createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,
+ sendPasswordResetEmail,
  onAuthStateChanged,
- signOut
+ signOut,
+ updateProfile
 }
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
@@ -187,111 +201,199 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
-let confirmationResult = null;
-let recaptchaVerifier = null;
+let creatingAccount = true;
 
-const phoneInput = document.getElementById("phone");
-const codeInput = document.getElementById("code");
+const nameInput = document.getElementById("name");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
 const message = document.getElementById("message");
+
+const mainButton = document.getElementById("main-button");
+const switchButton = document.getElementById("switch-button");
 
 function showMessage(text){
  message.textContent = text;
 }
 
-document.getElementById("send-code").addEventListener("click", async () => {
+function translateError(error){
+ const errors = {
+  "auth/email-already-in-use":"Este e-mail já tem uma conta.",
+  "auth/invalid-email":"Endereço de e-mail inválido.",
+  "auth/weak-password":"A palavra-passe deve ter pelo menos 6 caracteres.",
+  "auth/invalid-credential":"E-mail ou palavra-passe incorrectos.",
+  "auth/user-not-found":"Não existe uma conta com este e-mail.",
+  "auth/network-request-failed":"Problema de Internet. Tenta novamente.",
+  "auth/too-many-requests":"Muitas tentativas. Aguarda um pouco."
+ };
 
- const phone = phoneInput.value.replace(/\s/g, "");
- let fullPhone = phone;
+ return errors[error.code] || "Ocorreu um erro: " + error.message;
+}
 
- if (/^9\d{8}$/.test(phone)) {
-   fullPhone = "+244" + phone;
- } else if (/^\+2449\d{8}$/.test(phone)) {
-   fullPhone = phone;
- } else {
-   showMessage("Introduz um número angolano válido com 9 dígitos.");
-   return;
+function updateForm(){
+
+ if(creatingAccount){
+
+  document.getElementById("form-title").textContent =
+  "👋 Criar conta";
+
+  document.getElementById("form-description").textContent =
+  "Regista-te gratuitamente no LIGA GRÁTIS.";
+
+  document.getElementById("name-area").style.display = "block";
+
+  mainButton.textContent = "Criar conta";
+
+  switchButton.textContent = "Já tenho uma conta";
+
+  document.getElementById("forgot").style.display = "none";
+
+ }else{
+
+  document.getElementById("form-title").textContent =
+  "🔐 Iniciar sessão";
+
+  document.getElementById("form-description").textContent =
+  "Entra na tua conta LIGA GRÁTIS.";
+
+  document.getElementById("name-area").style.display = "none";
+
+  mainButton.textContent = "Entrar";
+
+  switchButton.textContent = "Criar uma conta";
+
+  document.getElementById("forgot").style.display = "block";
  }
 
- try {
-   showMessage("A preparar a verificação...");
+ showMessage("");
+}
 
-   if (!recaptchaVerifier) {
-     recaptchaVerifier = new RecaptchaVerifier(
-       auth,
-       "recaptcha-container",
-       { size: "normal" }
-     );
-   }
+switchButton.addEventListener("click",()=>{
 
-   await recaptchaVerifier.render();
+ creatingAccount = !creatingAccount;
 
-   confirmationResult = await signInWithPhoneNumber(
-     auth,
-     fullPhone,
-     recaptchaVerifier
+ updateForm();
+
+});
+
+mainButton.addEventListener("click",async()=>{
+
+ const email = emailInput.value.trim();
+ const password = passwordInput.value;
+ const name = nameInput.value.trim();
+
+ if(!email || !password){
+  showMessage("Preenche o e-mail e a palavra-passe.");
+  return;
+ }
+
+ if(password.length < 6){
+  showMessage("A palavra-passe deve ter pelo menos 6 caracteres.");
+  return;
+ }
+
+ if(creatingAccount && !name){
+  showMessage("Introduz o teu nome.");
+  return;
+ }
+
+ mainButton.disabled = true;
+ showMessage("A processar...");
+
+ try{
+
+  if(creatingAccount){
+
+   const result = await createUserWithEmailAndPassword(
+    auth,email,password
    );
 
-   document.getElementById("code-area").style.display = "block";
-   showMessage("Código enviado! Verifica as tuas mensagens SMS.");
+   await updateProfile(result.user,{
+    displayName:name
+   });
 
- } catch(error) {
-   console.error(error);
-   showMessage("Não foi possível enviar o SMS: " + error.message);
+   showMessage("Conta criada com sucesso!");
 
-   if (recaptchaVerifier) {
-     recaptchaVerifier.clear();
-     recaptchaVerifier = null;
-   }
+  }else{
+
+   await signInWithEmailAndPassword(
+    auth,email,password
+   );
+
+   showMessage("Sessão iniciada!");
+
+  }
+
+ }catch(error){
+
+  showMessage(translateError(error));
+
+ }finally{
+
+  mainButton.disabled = false;
+
  }
+
 });
 
-document.getElementById("verify-code").addEventListener("click", async () => {
+document.getElementById("forgot").addEventListener("click",async()=>{
 
- const code = codeInput.value.trim();
+ const email = emailInput.value.trim();
 
- if (!confirmationResult) {
-   showMessage("Primeiro solicita o código SMS.");
-   return;
+ if(!email){
+  showMessage("Introduz primeiro o teu e-mail.");
+  return;
  }
 
- if (!code) {
-   showMessage("Introduz o código recebido.");
-   return;
+ try{
+
+  await sendPasswordResetEmail(auth,email);
+
+  showMessage("Se a conta existir, receberás um e-mail para recuperar a palavra-passe.");
+
+ }catch(error){
+
+  showMessage(translateError(error));
+
  }
 
- try {
-   showMessage("A confirmar código...");
-
-   await confirmationResult.confirm(code);
-
-   showMessage("Conta confirmada com sucesso!");
-
- } catch(error) {
-   console.error(error);
-   showMessage("Código inválido ou expirado. Tenta novamente.");
- }
 });
 
-onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth,(user)=>{
 
- if (user) {
-   document.getElementById("login-card").style.display = "none";
-   document.getElementById("app-content").style.display = "block";
-   document.getElementById("user-phone").textContent =
-     "Telefone: " + (user.phoneNumber || "");
- } else {
-   document.getElementById("login-card").style.display = "block";
-   document.getElementById("app-content").style.display = "none";
+ if(user){
+
+  document.getElementById("login-card").style.display = "none";
+
+  document.getElementById("app-content").style.display = "block";
+
+  document.getElementById("user-name").textContent =
+   "Nome: " + (user.displayName || "Utilizador");
+
+  document.getElementById("user-email").textContent =
+   "E-mail: " + user.email;
+
+ }else{
+
+  document.getElementById("login-card").style.display = "block";
+
+  document.getElementById("app-content").style.display = "none";
+
  }
+
 });
 
-document.getElementById("logout").addEventListener("click", async () => {
- try {
-   await signOut(auth);
-   showMessage("Sessão terminada.");
- } catch(error) {
-   showMessage("Erro ao terminar sessão.");
+document.getElementById("logout").addEventListener("click",async()=>{
+
+ try{
+
+  await signOut(auth);
+
+ }catch(error){
+
+  alert("Não foi possível terminar a sessão.");
+
  }
+
 });
 
 </script>
