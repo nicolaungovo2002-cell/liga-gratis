@@ -1,8 +1,10 @@
-<!DOCTYPE html><html lang="pt">
+<!DOCTYPE html>
+<html lang="pt">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LIGA GRÁTIS</title><style>
+<title>LIGA GRÁTIS</title>
+<style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
 body{background:#071b14;color:white;min-height:100vh}
 header{background:#0b3324;padding:22px;text-align:center;border-bottom:2px solid #19c37d}
@@ -13,8 +15,9 @@ main{width:92%;max-width:480px;margin:25px auto}
 h2{text-align:center;color:#19c37d;margin-bottom:18px}
 input{width:100%;padding:14px;margin-bottom:12px;border:0;border-radius:8px;font-size:16px}
 button{width:100%;padding:14px;border:0;border-radius:8px;background:#19c37d;color:#062015;font-size:16px;font-weight:bold;margin-top:8px}
+button:disabled{opacity:.5}
 .secondary{background:#205640;color:white}
-.logout{background:#b93636;color:white}
+.logout,.danger{background:#b93636;color:white}
 .hidden{display:none!important}
 .feature{text-align:center}
 .feature h3{margin-bottom:9px}
@@ -22,100 +25,141 @@ button{width:100%;padding:14px;border:0;border-radius:8px;background:#19c37d;col
 #message,#contact-message{margin-top:12px;text-align:center;color:#ffdb78;font-size:14px}
 .contact-item{background:#145237;padding:14px;border-radius:9px;margin-top:10px;overflow-wrap:anywhere}
 .contact-item button{padding:10px}
-#chat-box{background:#08271b;border-radius:10px;padding:12px;margin:15px 0;height:350px;overflow-y:auto}
+#chat-box{background:#08271b;border-radius:10px;padding:12px;margin:15px 0;height:300px;overflow-y:auto}
 .bubble{padding:11px 13px;border-radius:12px;margin:8px 0;max-width:85%;overflow-wrap:anywhere}
-.mine{background:#19a86d;color:white;margin-left:auto}
-.theirs{background:#205640;color:white;margin-right:auto}
+.mine{background:#19a86d;margin-left:auto}
+.theirs{background:#205640;margin-right:auto}
 .time{font-size:10px;opacity:.75;margin-top:5px}
 .chat-input{display:flex;gap:7px}
 .chat-input input{margin:0;min-width:0}
 .chat-input button{width:90px;margin:0;flex-shrink:0}
+#call-panel{background:#092c1e;border:2px solid #19c37d;text-align:center}
+#call-panel h2{margin-bottom:10px}
+.call-buttons{display:flex;gap:10px}
+.call-buttons button{flex:1}
 footer{text-align:center;padding:25px;color:#a8c8b6;font-size:13px}
-</style></head><body><header>
+</style>
+</head>
+<body>
+
+<header>
 <h1>📞 LIGA GRÁTIS</h1>
 <p>Comunicação sem fronteiras</p>
-</header><main><section id="auth-section" class="card">
-<h2 id="form-title">Criar conta</h2><div id="signup-fields">
-<input id="name" placeholder="O teu nome">
-</div><input id="email" type="email" placeholder="E-mail">
-<input id="password" type="password" placeholder="Palavra-passe"><button id="submit-btn">Criar conta</button>
-<button id="forgot-btn" class="secondary hidden">Recuperar palavra-passe</button>
+</header>
 
+<main>
+
+<section id="auth-section" class="card">
+<h2 id="form-title">Criar conta</h2>
+<div id="signup-fields"><input id="name" placeholder="O teu nome"></div>
+<input id="email" type="email" placeholder="E-mail">
+<input id="password" type="password" placeholder="Palavra-passe">
+<button id="submit-btn">Criar conta</button>
+<button id="forgot-btn" class="secondary hidden">Recuperar palavra-passe</button>
 <p id="switch-form" class="small" style="text-align:center;cursor:pointer">
 Já tenho conta. Entrar
-</p><p id="message"></p>
-</section><section id="home-section" class="hidden"><div class="card">
+</p>
+<p id="message"></p>
+</section>
+
+<section id="home-section" class="hidden">
+
+<div class="card">
 <h2>🎉 Bem-vindo!</h2>
 <div id="profile"></div>
 <p id="profile-status" class="small"></p>
 <button id="logout-btn" class="logout">Terminar sessão</button>
-</div><div class="card">
-<h2>👥 Os meus contactos</h2><p class="small">O teu código de identificação:</p>
-<h2 id="my-code">A carregar...</h2><input id="search-code" placeholder="Código do utilizador (LG-XXXXXXXX)">
-<button id="search-btn">Procurar utilizador</button><p id="contact-message"></p>
-<div id="search-result"></div><h3 style="margin-top:22px">Lista de contactos</h3>
+</div>
+
+<div id="incoming-panel" class="card hidden">
+<h2>📞 Chamada recebida!</h2>
+<p id="incoming-name" style="text-align:center"></p>
+<div class="call-buttons">
+<button id="accept-call">Atender</button>
+<button id="reject-call" class="danger">Rejeitar</button>
+</div>
+</div>
+
+<div id="call-panel" class="card hidden">
+<h2 id="call-title">📞 Chamada</h2>
+<p id="call-status">A ligar...</p>
+<audio id="remote-audio" autoplay playsinline></audio>
+<div class="call-buttons">
+<button id="mute-call" class="secondary">🎤 Silenciar</button>
+<button id="end-call" class="danger">Terminar</button>
+</div>
+</div>
+
+<div class="card">
+<h2>👥 Os meus contactos</h2>
+<p class="small">O teu código de identificação:</p>
+<h2 id="my-code">A carregar...</h2>
+<input id="search-code" placeholder="Código do utilizador (LG-XXXXXXXX)">
+<button id="search-btn">Procurar utilizador</button>
+<p id="contact-message"></p>
+<div id="search-result"></div>
+<h3 style="margin-top:22px">Lista de contactos</h3>
 <div id="contact-list">A carregar contactos...</div>
-</div><section id="chat-section" class="card hidden">
+</div>
+
+<section id="chat-section" class="card hidden">
 <h2>💬 Conversa</h2>
 <p id="chat-contact" style="text-align:center"></p>
-<div id="chat-box"></div><div class="chat-input">
+<div id="chat-box"></div>
+<div class="chat-input">
 <input id="chat-input" placeholder="Escreve uma mensagem..." maxlength="5000">
 <button id="send-btn">Enviar</button>
-</div><button id="close-chat" class="secondary">Fechar conversa</button>
-
+</div>
+<button id="close-chat" class="secondary">Fechar conversa</button>
 <p id="chat-status" class="small"></p>
-</section><div class="feature">
+</section>
+
+<div class="feature">
 <h3>📞 Chamadas de voz</h3>
-<p>Fala com outros utilizadores.</p>
-<button onclick="alert('As chamadas ainda estão em desenvolvimento.')">Chamadas</button>
-</div><div class="feature">
+<p>Fala com outros utilizadores através da internet.</p>
+<p class="small">Usa o botão Ligar junto ao contacto.</p>
+</div>
+
+<div class="feature">
 <h3>🎥 Videochamadas</h3>
 <p>Comunica cara a cara.</p>
-<button onclick="alert('As videochamadas ainda estão em desenvolvimento.')">Videochamadas</button>
-</div></section>
-</main><footer>LIGA GRÁTIS © 2026 — Comunicação sem fronteiras</footer><script type="module">
+<button onclick="alert('As videochamadas serão adicionadas numa próxima etapa.')">Em desenvolvimento</button>
+</div>
 
+</section>
+</main>
+
+<footer>LIGA GRÁTIS © 2026 — Comunicação sem fronteiras</footer>
+
+<script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
 import {
-getAuth,
-createUserWithEmailAndPassword,
-signInWithEmailAndPassword,
-sendPasswordResetEmail,
-onAuthStateChanged,
-signOut,
-updateProfile
+getAuth,createUserWithEmailAndPassword,
+signInWithEmailAndPassword,sendPasswordResetEmail,
+onAuthStateChanged,signOut,updateProfile
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 import {
-getFirestore,
-doc,
-getDoc,
-setDoc,
-collection,
-getDocs,
-query,
-where,
-serverTimestamp,
-addDoc,
-onSnapshot,
-orderBy,
-limit
+getFirestore,doc,getDoc,setDoc,collection,getDocs,
+query,where,serverTimestamp,addDoc,onSnapshot,
+orderBy,limit,updateDoc
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyDU36dCT6GvfckdzqWrTW1H0Ao7_wtF01o",
-  authDomain: "liga-gratis.firebaseapp.com",
-  projectId: "liga-gratis",
-  storageBucket: "liga-gratis.firebasestorage.app",
-  messagingSenderId: "25772834738",
-  appId: "1:25772834738:web:3474ce39aa780a76092eab",
-  measurementId: "G-S1XFK0RTEX"
+const firebaseConfig={
+apiKey:"AIzaSyDU36dCT6GvfckdzqWrTW1H0Ao7_wtF01o",
+authDomain:"liga-gratis.firebaseapp.com",
+projectId:"liga-gratis",
+storageBucket:"liga-gratis.firebasestorage.app",
+messagingSenderId:"25772834738",
+appId:"1:25772834738:web:3474ce39aa780a76092eab",
+measurementId:"G-S1XFK0RTEX"
 };
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
+const $=id=>document.getElementById(id);
 
 let creatingAccount=true;
 let currentUser=null;
@@ -123,30 +167,37 @@ let stopMessages=null;
 let activeConversation=null;
 let activeContact=null;
 
-const $=id=>document.getElementById(id);
+let peer=null;
+let localStream=null;
+let currentCallId=null;
+let currentCallRole=null;
+let incomingCallId=null;
+let incomingCallData=null;
+let callUnsubs=[];
+let pendingCandidates=[];
+let incomingUnsubscribe=null;
+let callDocumentUnsubscribe=null;
+let muted=false;
+let remoteDescriptionReady=false;
 
-function showMessage(text){
-$("message").textContent=text;
-}
+const rtcConfig={
+iceServers:[
+{urls:"stun:stun.l.google.com:19302"},
+{urls:"stun:stun1.l.google.com:19302"}
+]
+};
 
-function showContactMessage(text){
-$("contact-message").textContent=text;
-}
-
-// REGISTO E ENTRADA
+function showMessage(t){$("message").textContent=t}
+function showContactMessage(t){$("contact-message").textContent=t}
 
 $("switch-form").onclick=()=>{
 creatingAccount=!creatingAccount;
-
 $("form-title").textContent=creatingAccount?"Criar conta":"Iniciar sessão";
 $("submit-btn").textContent=creatingAccount?"Criar conta":"Entrar";
 $("signup-fields").classList.toggle("hidden",!creatingAccount);
 $("forgot-btn").classList.toggle("hidden",creatingAccount);
-
-$("switch-form").textContent=creatingAccount
-?"Já tenho conta. Entrar"
-:"Ainda não tenho conta. Criar conta";
-
+$("switch-form").textContent=creatingAccount?
+"Já tenho conta. Entrar":"Ainda não tenho conta. Criar conta";
 showMessage("");
 };
 
@@ -155,20 +206,9 @@ const email=$("email").value.trim();
 const password=$("password").value;
 const name=$("name").value.trim();
 
-if(!email||!password){
-showMessage("Preenche o e-mail e a palavra-passe.");
-return;
-}
-
-if(creatingAccount&&!name){
-showMessage("Escreve o teu nome.");
-return;
-}
-
-if(password.length<6){
-showMessage("A palavra-passe deve ter pelo menos 6 caracteres.");
-return;
-}
+if(!email||!password)return showMessage("Preenche o e-mail e a palavra-passe.");
+if(creatingAccount&&!name)return showMessage("Escreve o teu nome.");
+if(password.length<6)return showMessage("A palavra-passe deve ter pelo menos 6 caracteres.");
 
 $("submit-btn").disabled=true;
 showMessage("Aguarda...");
@@ -176,20 +216,13 @@ showMessage("Aguarda...");
 try{
 if(creatingAccount){
 const result=await createUserWithEmailAndPassword(auth,email,password);
-
 await updateProfile(result.user,{displayName:name});
-
 await setDoc(doc(db,"users",result.user.uid),{
-uid:result.user.uid,
-name:name,
-email:email,
-createdAt:serverTimestamp()
+uid:result.user.uid,name,email,createdAt:serverTimestamp()
 },{merge:true});
-
 }else{
 await signInWithEmailAndPassword(auth,email,password);
 }
-
 }catch(error){
 console.error(error);
 showMessage("Erro: "+error.message);
@@ -201,40 +234,31 @@ $("submit-btn").textContent=creatingAccount?"Criar conta":"Entrar";
 
 $("forgot-btn").onclick=async()=>{
 const email=$("email").value.trim();
-
-if(!email){
-showMessage("Escreve primeiro o teu e-mail.");
-return;
-}
-
+if(!email)return showMessage("Escreve primeiro o teu e-mail.");
 try{
 await sendPasswordResetEmail(auth,email);
 showMessage("Pedido de recuperação enviado.");
-}catch(error){
-showMessage(error.message);
-}
+}catch(error){showMessage(error.message)}
 };
 
-$("logout-btn").onclick=()=>signOut(auth);
+$("logout-btn").onclick=async()=>{
+await finishCall(true);
+await signOut(auth);
+};
 
-// PERFIL E CÓDIGO
+// PERFIL
 
 async function loadProfile(user){
-
 const privateRef=doc(db,"users",user.uid);
 const publicRef=doc(db,"publicProfiles",user.uid);
-
-let privateSnap=await getDoc(privateRef);
+const privateSnap=await getDoc(privateRef);
 let name=user.displayName||"Utilizador";
 
 if(privateSnap.exists()){
 name=privateSnap.data().name||name;
 }else{
 await setDoc(privateRef,{
-uid:user.uid,
-name:name,
-email:user.email,
-createdAt:serverTimestamp()
+uid:user.uid,name,email:user.email,createdAt:serverTimestamp()
 });
 }
 
@@ -245,118 +269,73 @@ if(publicSnap.exists()){
 code=publicSnap.data().code;
 }else{
 code="LG-"+user.uid.substring(0,8).toUpperCase();
-
 await setDoc(publicRef,{
-name:name,
-code:code,
-createdAt:serverTimestamp()
+name,code,createdAt:serverTimestamp()
 });
 }
 
 $("profile").textContent="Nome: "+name+" | E-mail: "+user.email;
 $("my-code").textContent=code;
-
 await loadContacts();
+listenForIncomingCalls();
 }
 
-// PESQUISAR CONTACTOS
+// CONTACTOS
 
 async function searchUser(){
-
 const code=$("search-code").value.trim().toUpperCase();
-
-if(!code){
-showContactMessage("Escreve o código do utilizador.");
-return;
-}
+if(!code)return showContactMessage("Escreve o código do utilizador.");
 
 showContactMessage("A procurar...");
 $("search-result").innerHTML="";
 
 try{
+const q=query(collection(db,"publicProfiles"),where("code","==",code));
+const results=await getDocs(q);
 
-const usersQuery=query(
-collection(db,"publicProfiles"),
-where("code","==",code)
-);
-
-const results=await getDocs(usersQuery);
-
-if(results.empty){
-showContactMessage("Utilizador não encontrado.");
-return;
-}
+if(results.empty)return showContactMessage("Utilizador não encontrado.");
 
 const found=results.docs[0];
 const data=found.data();
 const otherUid=found.id;
 
-if(otherUid===currentUser.uid){
-showContactMessage("Esse é o teu próprio código.");
-return;
-}
+if(otherUid===currentUser.uid)return showContactMessage("Esse é o teu próprio código.");
 
 const box=document.createElement("div");
 box.className="contact-item";
-
 const name=document.createElement("p");
 name.textContent="👤 "+data.name;
-
 const codeText=document.createElement("p");
 codeText.textContent="Código: "+data.code;
-
 const addButton=document.createElement("button");
 addButton.textContent="Adicionar contacto";
 
 addButton.onclick=async()=>{
-
 try{
-
-await setDoc(
-doc(db,"users",currentUser.uid,"contacts",otherUid),
-{
-uid:otherUid,
-name:data.name,
-code:data.code,
-addedAt:serverTimestamp()
-}
-);
-
+await setDoc(doc(db,"users",currentUser.uid,"contacts",otherUid),{
+uid:otherUid,name:data.name,code:data.code,addedAt:serverTimestamp()
+});
 showContactMessage("✅ Contacto adicionado!");
 await loadContacts();
-
-}catch(error){
-showContactMessage("Erro: "+error.message);
-}
-
+}catch(error){showContactMessage("Erro: "+error.message)}
 };
 
 box.append(name,codeText,addButton);
 $("search-result").appendChild(box);
-
 showContactMessage("Utilizador encontrado!");
-
 }catch(error){
 console.error(error);
 showContactMessage("Erro na pesquisa: "+error.message);
 }
-
 }
-
 $("search-btn").onclick=searchUser;
 
-// CARREGAR CONTACTOS
-
 async function loadContacts(){
-
 const list=$("contact-list");
 list.innerHTML="A carregar...";
 
 try{
-
-const contactsRef=collection(db,"users",currentUser.uid,"contacts");
-const snapshot=await getDocs(contactsRef);
-
+const snapshot=await getDocs(collection(db,"users",currentUser.uid,"contacts"));
 list.innerHTML="";
 
 if(snapshot.empty){
@@ -365,9 +344,7 @@ return;
 }
 
 snapshot.forEach(item=>{
-
 const data=item.data();
-
 const box=document.createElement("div");
 box.className="contact-item";
 
@@ -379,66 +356,49 @@ code.textContent="Código: "+data.code;
 
 const chatButton=document.createElement("button");
 chatButton.textContent="💬 Enviar mensagem";
-
 chatButton.onclick=()=>openChat(data.uid,data.name);
 
-box.append(name,code,chatButton);
+const callButton=document.createElement("button");
+callButton.textContent="📞 Ligar";
+callButton.onclick=()=>startCall(data.uid,data.name);
+
+box.append(name,code,chatButton,callButton);
 list.appendChild(box);
-
 });
-
 }catch(error){
 console.error(error);
 list.textContent="Erro ao carregar contactos.";
 }
-
 }
 
-// ABRIR CONVERSA
+// CONVERSAS
 
 async function openChat(otherUid,otherName){
-
 try{
-
 $("chat-section").classList.remove("hidden");
 $("chat-contact").textContent="A conversar com "+otherName;
 $("chat-box").innerHTML="A abrir conversa...";
 $("chat-status").textContent="";
-
 activeContact=otherUid;
 
-if(stopMessages){
-stopMessages();
-stopMessages=null;
-}
+if(stopMessages)stopMessages();
 
 const participants=[currentUser.uid,otherUid].sort();
 const conversationId=participants.join("_");
-
 const conversationRef=doc(db,"conversations",conversationId);
 
 await setDoc(conversationRef,{
-participants:participants,
-createdAt:serverTimestamp()
+participants,createdAt:serverTimestamp()
 },{merge:true});
 
 activeConversation=conversationId;
 
-const messagesRef=collection(
-db,"conversations",conversationId,"messages"
-);
+const messagesRef=collection(db,"conversations",conversationId,"messages");
+const q=query(messagesRef,orderBy("createdAt","desc"),limit(100));
 
-const messagesQuery=query(
-messagesRef,
-orderBy("createdAt","desc"),
-limit(100)
-);
-
-stopMessages=onSnapshot(messagesQuery,snapshot=>{
-
+stopMessages=onSnapshot(q,snapshot=>{
 const chatBox=$("chat-box");
 chatBox.innerHTML="";
-
 const messages=snapshot.docs.reverse();
 
 if(messages.length===0){
@@ -447,139 +407,401 @@ return;
 }
 
 messages.forEach(messageDoc=>{
-
 const data=messageDoc.data();
-
 const bubble=document.createElement("div");
-
-bubble.className="bubble "+
-(data.senderId===currentUser.uid?"mine":"theirs");
+bubble.className="bubble "+(data.senderId===currentUser.uid?"mine":"theirs");
 
 const content=document.createElement("div");
 content.textContent=data.text||"";
 
 const time=document.createElement("div");
 time.className="time";
-
-if(data.createdAt&&data.createdAt.toDate){
-time.textContent=data.createdAt.toDate().toLocaleString();
-}
+if(data.createdAt?.toDate)time.textContent=data.createdAt.toDate().toLocaleString();
 
 bubble.append(content,time);
 chatBox.appendChild(bubble);
-
 });
-
 chatBox.scrollTop=chatBox.scrollHeight;
-
 },error=>{
-console.error(error);
-$("chat-status").textContent="Erro ao carregar mensagens: "+error.message;
+$("chat-status").textContent="Erro: "+error.message;
 });
-
 }catch(error){
 console.error(error);
 $("chat-status").textContent="Não foi possível abrir a conversa: "+error.message;
 }
-
 }
-
-// ENVIAR MENSAGEM
 
 async function sendMessage(){
-
 const input=$("chat-input");
 const text=input.value.trim();
-
-if(!text||!activeConversation||!activeContact){
-return;
-}
+if(!text||!activeConversation||!activeContact)return;
 
 $("send-btn").disabled=true;
-
 try{
-
-const messagesRef=collection(
-db,"conversations",
-activeConversation,
-"messages"
-);
-
-await addDoc(messagesRef,{
-text:text,
-senderId:currentUser.uid,
-createdAt:serverTimestamp()
+await addDoc(collection(db,"conversations",activeConversation,"messages"),{
+text,senderId:currentUser.uid,createdAt:serverTimestamp()
 });
-
 input.value="";
 $("chat-status").textContent="Mensagem enviada.";
-
 }catch(error){
-console.error(error);
 $("chat-status").textContent="Erro ao enviar: "+error.message;
 }finally{
 $("send-btn").disabled=false;
 input.focus();
 }
-
 }
-
 $("send-btn").onclick=sendMessage;
-
-$("chat-input").addEventListener("keydown",event=>{
-if(event.key==="Enter"){
-sendMessage();
-}
+$("chat-input").addEventListener("keydown",e=>{
+if(e.key==="Enter")sendMessage();
 });
 
 $("close-chat").onclick=()=>{
-if(stopMessages){
-stopMessages();
-stopMessages=null;
-}
-
+if(stopMessages){stopMessages();stopMessages=null}
 activeConversation=null;
 activeContact=null;
-
 $("chat-section").classList.add("hidden");
 $("chat-box").innerHTML="";
 $("chat-input").value="";
 };
 
-// ESTADO DA CONTA
+// CHAMADAS WEBRTC
+
+function showCallPanel(title,status){
+$("call-panel").classList.remove("hidden");
+$("call-title").textContent=title;
+$("call-status").textContent=status;
+}
+
+function hideCallPanels(){
+$("call-panel").classList.add("hidden");
+$("incoming-panel").classList.add("hidden");
+$("remote-audio").srcObject=null;
+}
+
+async function prepareMedia(){
+if(!navigator.mediaDevices?.getUserMedia){
+throw new Error("O navegador não permite aceder ao microfone. Abre o site em HTTPS.");
+}
+return await navigator.mediaDevices.getUserMedia({
+audio:{echoCancellation:true,noiseSuppression:true},
+video:false
+});
+}
+
+function createPeerConnection(callId,role){
+peer=new RTCPeerConnection(rtcConfig);
+
+localStream.getTracks().forEach(track=>{
+peer.addTrack(track,localStream);
+});
+
+peer.ontrack=event=>{
+$("remote-audio").srcObject=event.streams[0];
+$("remote-audio").play().catch(()=>{});
+};
+
+peer.onicecandidate=async event=>{
+if(!event.candidate)return;
+try{
+const side=role==="caller"?"callerCandidates":"calleeCandidates";
+await addDoc(collection(db,"calls",callId,side),event.candidate.toJSON());
+}catch(error){console.error("Erro ICE:",error)}
+};
+
+peer.onconnectionstatechange=()=>{
+if(!peer)return;
+const state=peer.connectionState;
+if(state==="connected"){
+$("call-status").textContent="🟢 Chamada ligada";
+}else if(state==="connecting"){
+$("call-status").textContent="A estabelecer ligação...";
+}else if(state==="failed"){
+$("call-status").textContent="Não foi possível estabelecer ligação. Tenta novamente.";
+}
+};
+
+const otherSide=role==="caller"?"calleeCandidates":"callerCandidates";
+
+const unsub=onSnapshot(
+collection(db,"calls",callId,otherSide),
+snapshot=>{
+snapshot.docChanges().forEach(async change=>{
+if(change.type!=="added")return;
+const candidate=new RTCIceCandidate(change.doc.data());
+if(remoteDescriptionReady&&peer){
+try{await peer.addIceCandidate(candidate)}
+catch(error){console.error(error)}
+}else{
+pendingCandidates.push(candidate);
+}
+});
+}
+);
+callUnsubs.push(unsub);
+}
+
+async function addPendingCandidates(){
+if(!peer||!remoteDescriptionReady)return;
+for(const candidate of pendingCandidates){
+try{await peer.addIceCandidate(candidate)}
+catch(error){console.error(error)}
+}
+pendingCandidates=[];
+}
+
+function listenToCallDocument(callId){
+if(callDocumentUnsubscribe)callDocumentUnsubscribe();
+
+callDocumentUnsubscribe=onSnapshot(doc(db,"calls",callId),async snapshot=>{
+if(!snapshot.exists())return;
+const data=snapshot.data();
+
+if(data.status==="ended"||data.status==="rejected"||data.status==="cancelled"){
+await cleanupCall();
+return;
+}
+
+if(currentCallRole==="caller"&&data.answer&&!remoteDescriptionReady&&peer){
+try{
+await peer.setRemoteDescription(new RTCSessionDescription(data.answer));
+remoteDescriptionReady=true;
+await addPendingCandidates();
+$("call-status").textContent="A ligar...";
+}catch(error){
+console.error(error);
+$("call-status").textContent="Erro ao receber resposta da chamada.";
+}
+}
+
+if(data.status==="active"){
+$("call-status").textContent="🟢 Chamada ligada";
+}
+});
+}
+
+async function startCall(otherUid,otherName){
+if(currentCallId)return alert("Já tens uma chamada em curso.");
+
+try{
+showCallPanel("📞 A ligar a "+otherName,"A preparar o microfone...");
+localStream=await prepareMedia();
+
+const participants=[currentUser.uid,otherUid].sort();
+const callRef=doc(collection(db,"calls"));
+
+currentCallId=callRef.id;
+currentCallRole="caller";
+pendingCandidates=[];
+remoteDescriptionReady=false;
+
+await setDoc(callRef,{
+callerId:currentUser.uid,
+calleeId:otherUid,
+callerName:currentUser.displayName||"Utilizador",
+participants,
+type:"audio",
+status:"ringing",
+offer:null,
+answer:null,
+createdAt:serverTimestamp()
+});
+
+createPeerConnection(currentCallId,"caller");
+listenToCallDocument(currentCallId);
+
+const offer=await peer.createOffer();
+await peer.setLocalDescription(offer);
+
+await updateDoc(callRef,{
+offer:{
+type:peer.localDescription.type,
+sdp:peer.localDescription.sdp
+}
+});
+
+$("call-status").textContent="A chamar...";
+
+}catch(error){
+console.error(error);
+alert("Não foi possível iniciar a chamada: "+error.message);
+await cleanupCall();
+}
+}
+
+function listenForIncomingCalls(){
+if(incomingUnsubscribe)incomingUnsubscribe();
+
+const q=query(
+collection(db,"calls"),
+where("calleeId","==",currentUser.uid),
+where("status","==","ringing")
+);
+
+incomingUnsubscribe=onSnapshot(q,snapshot=>{
+if(currentCallId)return;
+
+if(snapshot.empty){
+$("incoming-panel").classList.add("hidden");
+incomingCallId=null;
+incomingCallData=null;
+return;
+}
+
+const callDoc=snapshot.docs[0];
+if(incomingCallId===callDoc.id)return;
+
+incomingCallId=callDoc.id;
+incomingCallData=callDoc.data();
+
+$("incoming-name").textContent=
+(incomingCallData.callerName||"Utilizador")+" está a ligar-te.";
+
+$("incoming-panel").classList.remove("hidden");
+
+try{
+const ringtone=new Audio("https://actions.google.com/sounds/v1/alarms/phone_alerts_and_rings.ogg");
+ringtone.play().catch(()=>{});
+}catch(error){console.log(error)}
+},error=>{
+console.error("Erro nas chamadas recebidas:",error);
+});
+}
+
+$("accept-call").onclick=async()=>{
+if(!incomingCallId||!incomingCallData)return;
+
+const callId=incomingCallId;
+const data=incomingCallData;
+
+try{
+$("accept-call").disabled=true;
+localStream=await prepareMedia();
+
+currentCallId=callId;
+currentCallRole="callee";
+pendingCandidates=[];
+remoteDescriptionReady=false;
+
+createPeerConnection(callId,"callee");
+
+const callRef=doc(db,"calls",callId);
+await peer.setRemoteDescription(new RTCSessionDescription(data.offer));
+remoteDescriptionReady=true;
+await addPendingCandidates();
+
+const answer=await peer.createAnswer();
+await peer.setLocalDescription(answer);
+
+await updateDoc(callRef,{
+answer:{
+type:peer.localDescription.type,
+sdp:peer.localDescription.sdp
+},
+status:"active",
+updatedAt:serverTimestamp()
+});
+
+$("incoming-panel").classList.add("hidden");
+showCallPanel("📞 Em chamada com "+(data.callerName||"Utilizador"),"A estabelecer ligação...");
+listenToCallDocument(callId);
+
+}catch(error){
+console.error(error);
+alert("Não foi possível atender: "+error.message);
+await cleanupCall();
+}finally{
+$("accept-call").disabled=false;
+}
+};
+
+$("reject-call").onclick=async()=>{
+if(!incomingCallId)return;
+try{
+await updateDoc(doc(db,"calls",incomingCallId),{
+status:"rejected",updatedAt:serverTimestamp()
+});
+}catch(error){console.error(error)}
+incomingCallId=null;
+incomingCallData=null;
+$("incoming-panel").classList.add("hidden");
+};
+
+async function cleanupCall(){
+if(callDocumentUnsubscribe){
+callDocumentUnsubscribe();
+callDocumentUnsubscribe=null;
+}
+callUnsubs.forEach(unsub=>unsub());
+callUnsubs=[];
+
+if(peer){
+peer.ontrack=null;
+peer.onicecandidate=null;
+peer.close();
+peer=null;
+}
+if(localStream){
+localStream.getTracks().forEach(track=>track.stop());
+localStream=null;
+}
+currentCallId=null;
+currentCallRole=null;
+pendingCandidates=[];
+remoteDescriptionReady=false;
+muted=false;
+$("mute-call").textContent="🎤 Silenciar";
+hideCallPanels();
+}
+
+async function finishCall(updateServer=true){
+const id=currentCallId;
+if(updateServer&&id){
+try{
+await updateDoc(doc(db,"calls",id),{
+status:"ended",updatedAt:serverTimestamp()
+});
+}catch(error){console.error(error)}
+}
+await cleanupCall();
+}
+
+$("end-call").onclick=()=>finishCall(true);
+
+$("mute-call").onclick=()=>{
+if(!localStream)return;
+muted=!muted;
+localStream.getAudioTracks().forEach(track=>track.enabled=!muted);
+$("mute-call").textContent=muted?"🔇 Activar microfone":"🎤 Silenciar";
+};
+
+// AUTENTICAÇÃO
 
 onAuthStateChanged(auth,async user=>{
-
 currentUser=user;
 
 if(user){
-
 $("auth-section").classList.add("hidden");
 $("home-section").classList.remove("hidden");
-
 try{
 await loadProfile(user);
 }catch(error){
 console.error(error);
 $("profile-status").textContent="Erro: "+error.message;
 }
-
 }else{
-
+if(incomingUnsubscribe){
+incomingUnsubscribe();
+incomingUnsubscribe=null;
+}
 if(stopMessages){
 stopMessages();
 stopMessages=null;
 }
-
-activeConversation=null;
-activeContact=null;
-
+await cleanupCall();
 $("home-section").classList.add("hidden");
 $("auth-section").classList.remove("hidden");
-
 }
-
 });
-
-</script></body>
+</script>
+</body>
 </html>
